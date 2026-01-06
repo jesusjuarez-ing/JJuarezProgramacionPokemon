@@ -1,0 +1,228 @@
+﻿@model ML.Pokemon.PokemonViewModel
+@{
+    ViewBag.Title = "Pokemones";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    int totalPages = Model.TotalPages;
+    int currentPage = Model.CurrentPage;
+    int maxPagesToShow = 5;
+
+    int startPage = ((currentPage - 1) / maxPagesToShow) * maxPagesToShow + 1;
+    int endPage = Math.Min(startPage + maxPagesToShow - 1, totalPages);
+}
+
+
+<div style="text-align: center;">
+    <h2 style="display: inline-block; width: 350px; padding: 5px 0; font-size: 70px; font-weight: bold; color: #ff0000;">
+        POKEMON
+    </h2>
+</div>
+
+
+<nav>
+    <style>
+        .pagination-square .page-item .page-link {
+            border-radius: 0 !important;
+            margin: 0 2px;
+            width: 35px;
+            height: 35px;
+            text-align: center;
+            padding: 5px 0;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ff0000;
+            border: 1px solid #ddd;
+            background-color: #000;
+        }
+
+        .pagination-square .page-item.active .page-link {
+            background-color: #444;
+            color: darkblue;
+            border-color: #007bff;
+        }
+
+        .pagination-square .page-link:hover {
+            background-color: #e9ecef;
+            text-decoration: none;
+        }
+    </style>
+
+    <ul class="pagination justify-content-md-end pagination-square">
+        @if (startPage > 1)
+        {
+            <li class="page-item">
+                <a class="page-link" href="@Url.Action("Pokemones", new { page = startPage - 1, pageSize = Model.PageSize })">&lt;</a>
+            </li>
+        }
+
+        @for (int i = startPage; i <= endPage; i++)
+        {
+            <li class="page-item @(i == currentPage ? "active" : "")">
+                <a class="page-link" href="@Url.Action("Pokemones", new { page = i, pageSize = Model.PageSize })">@i</a>
+            </li>
+        }
+
+        @if (endPage < totalPages)
+        {
+            <li class="page-item">
+                <a class="page-link" href="@Url.Action("Pokemones", new { page = endPage + 1, pageSize = Model.PageSize })">&gt;</a>
+            </li>
+        }
+    </ul>
+
+</nav>
+<form method="get" class="form-inline mb-3">
+    <label for="pageSizeSelect" style="border-radius: 0 !important; margin: 0 2px; width: 65px; height: 35px; padding: 5px 0; font-size: 14px; font-weight: bold; color: #ff0000; background-color: #000; " class="text-danger">Mostrar:</label>
+    <select name="pageSize" id="pageSizeSelect" style="border-radius: 0 !important; margin: 0 2px; width: 65px; height: 35px; padding: 5px 0; font-size: 14px; font-weight: bold; color: #ff0000; background-color: #000; " class="btn btn-dark text-danger form-control mx-2" onchange="this.form.submit()">
+        @foreach (var opt in Model.PageSizeOptions)
+        {
+            <option value="@opt" @(opt == Model.PageSize ? "selected" : "")>@opt</option>
+        }
+    </select>
+    <input type="hidden" name="page" value="1" />
+</form>
+<!-- Modal -->
+<div class="modal fade" id="pokemonModal" tabindex="-1" aria-labelledby="pokemonModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-danger border-danger">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-capitalize" id="pokemonModalLabel"></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="pokemonModalImage" src="" alt="" class="img-fluid mb-3 mx-auto d-block" style="max-height: 900px; display: none;" />
+
+                <p id="pokemonModalBody"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    @foreach (var p in Model.Pokemons)
+    {
+        <div class="col-md-3 mb-4">
+            <div class="card bg-dark text-white pokemon-card"
+                 data-name="@p.Name"
+                 data-description="@Html.Raw(HttpUtility.JavaScriptStringEncode(p.Description ?? ""))"
+                 data-image="@Html.Raw(HttpUtility.JavaScriptStringEncode(p.Sprites?.FrontDefault ?? ""))">
+
+
+                @if (!string.IsNullOrEmpty(p.Sprites?.FrontDefault))
+                {
+                    <img src="@p.Sprites.FrontDefault" class="card-img-top" alt="@p.Name" />
+                }
+
+                <div class="card-body">
+                    <h5 class="card-title text-capitalize">@p.Name</h5>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .card.bg-dark {
+        background-color: #000 !important;
+        border: 1px solid #444;
+        transition: transform 0.3s ease;
+    }
+
+        .card.bg-dark:hover {
+            transform: perspective(1000px) rotateX(2deg) rotateY(2deg);
+        }
+
+        .card.bg-dark .card-title {
+            color: red;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+    @@keyframes floatEffect {
+        0%, 100% {
+            transform: translateY(0) rotateZ(0deg) scale(1);
+        }
+
+        25% {
+            transform: translateY(-6px) rotateZ(1deg) scale(1.03);
+        }
+
+        50% {
+            transform: translateY(0) rotateZ(0deg) scale(1);
+        }
+
+        75% {
+            transform: translateY(6px) rotateZ(-1deg) scale(0.97);
+        }
+    }
+
+    @@keyframes blinkEffect {
+        0%, 80%, 100% {
+            opacity: 1;
+        }
+
+
+        90% {
+            opacity: 0.1;
+        }
+    }
+
+    @@keyframes mouthOpenClose {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(4px);
+        }
+    }
+
+    .card.bg-dark .card-img-top {
+        background-color: #000;
+        padding: 15px;
+        object-fit: contain;
+        height: 200px;
+        animation: floatEffect 6s ease-in-out infinite, blinkEffect 5s infinite, mouthOpenClose 4s ease-in-out infinite;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        transform-style: preserve-3d;
+        will-change: transform, opacity;
+    }
+
+    .card.bg-dark:hover .card-img-top {
+        animation-play-state: paused; /* Pausa animaciones flotantes al hacer hover */
+        transform: scale(1.1) rotateY(15deg);
+        box-shadow: 0 25px 35px rgba(255, 0, 0, 0.5);
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const cards = document.querySelectorAll('.pokemon-card');
+
+        cards.forEach(card => {
+            card.addEventListener('click', function () {
+                const name = this.dataset.name;
+                const description = this.dataset.description;
+                const image = this.dataset.image;
+
+
+                document.getElementById('pokemonModalLabel').textContent = name;
+                document.getElementById('pokemonModalBody').textContent = description;
+
+                const imageElement = document.getElementById('pokemonModalImage');
+                if (image) {
+                    imageElement.src = image;
+                    imageElement.alt = name;
+                    imageElement.style.display = 'block';
+                } else {
+                    imageElement.style.display = 'none';
+                }
+
+                const modal = new bootstrap.Modal(document.getElementById('pokemonModal'));
+                modal.show();
+            });
+        });
+    });
+</script>
+
